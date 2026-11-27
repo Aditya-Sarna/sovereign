@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, esc, md } from "./sitekit.mjs";
+import { build, esc, hero, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ext = join(here, "..");
@@ -26,20 +26,16 @@ const site = {
   name: "Sovereign", tagline: "notice when AI help turns into dependency", url: "https://sovereign-ai-habits.vercel.app", color: "#2f6f8f",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/docs", label: "Docs" }, { href: "/docs/privacy", label: "Privacy" }],
   footer: `Sovereign ${version} · MIT licence · Runs entirely on your device; this site has no analytics and sets no cookies.`,
-  css: `.prob{display:grid;grid-template-columns:minmax(90px,170px) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.track{background:var(--code);border-radius:4px}.pct{text-align:right;font-variant-numeric:tabular-nums}
+  css: `.prob{display:grid;grid-template-columns:minmax(90px,170px) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.track{background:var(--code);border-radius:1px}.pct{text-align:right;font-variant-numeric:tabular-nums}
 .hero{padding:12px 0 4px}.ex{font-size:14px;padding:6px 12px}`,
 };
 
 const home = `
-<section class="hero">
-<h1>Notice when AI help turns into dependency</h1>
-<p class="lead">Sovereign is a browser extension that sorts the messages you send to AI assistants into five kinds of use, shows you a weekly picture against goals you set, and offers at most a couple of gentle suggestions a day. Everything runs on your device. There is no server.</p>
-<p><a class="btn primary" href="#demo">Try the classifier</a><a class="btn" href="#install">Install the extension</a></p>
-</section>
+${hero({"title": "Sovereign", "lede": "Keep the skills you want to keep.", "sub": "Sovereign is a browser extension that notices how you use AI assistants: looking things up, learning, or handing the work over. You choose what you want to keep doing yourself, and it tells you, gently and rarely, when that starts to slip. Everything stays on your device.", "facts": [["Works on", "ChatGPT, Claude, Gemini, Copilot, Le Chat and DeepSeek"], ["Languages", "English, Spanish, French and Chinese"], ["Privacy", "No server. Only the type of each message is stored, not the text"], ["Nudges", "None in the first week, then at most two a day, each easy to switch off"], ["Licence", "MIT"]], "actions": [["#demo", "Try the classifier"], ["#install", "Install"]]})}
 
 <section id="demo" class="card" aria-labelledby="demo-h">
 <h2 id="demo-h">Try the classifier</h2>
-<p class="muted small">Type a message you might send to an AI assistant, in English, Spanish, French or Chinese. It is classified in this page by the same model the extension ships (213 KB). Nothing is sent anywhere.</p>
+<p class="sub">Type something you might ask an AI assistant, in English, Spanish, French or Chinese. The same small model the extension ships with sorts it, right here on this page. Nothing is sent anywhere.</p>
 <label for="q">Message</label>
 <textarea id="q" rows="3">write my essay on the French Revolution</textarea>
 <div class="row small" aria-label="Examples"><span class="muted">Examples:</span>
@@ -50,12 +46,12 @@ const home = `
 <div id="out" class="out" aria-live="polite"><p class="muted">Loading the model…</p></div>
 </section>
 
-<h2>Five kinds of AI use</h2>
+<h2>Five ways people use AI</h2>
 <div class="grid">
-<div class="card"><h3>Lookup</h3><p>Facts and quick answers. Low risk.</p></div>
-<div class="card"><h3>Learning</h3><p>Explanations that help you understand and do it yourself.</p></div>
-<div class="card"><h3>Substitution</h3><p>The AI produces work you meant to do: essays, code, messages.</p></div>
-<div class="card"><h3>Delegation</h3><p>Handing over judgement and decisions about your own life.</p></div>
+<div class="card"><h3>Lookup</h3><p>Facts and quick answers. Rarely a problem.</p></div>
+<div class="card"><h3>Learning</h3><p>Explanations that leave you able to do it yourself next time.</p></div>
+<div class="card"><h3>Substitution</h3><p>The AI does work you meant to do: the essay, the code, the hard email.</p></div>
+<div class="card"><h3>Delegation</h3><p>Handing over decisions about your own life.</p></div>
 <div class="card"><h3>Emotional</h3><p>Support and company. Never discouraged; with your consent, late at night Sovereign can point to people and helplines.</p></div>
 </div>
 <p class="muted small">You choose which kinds you want to keep doing yourself. Only those count fully in your weekly reliance index and can trigger suggestions. <a href="/docs/taxonomy">Read the taxonomy</a>.</p>
@@ -75,13 +71,13 @@ const home = `
 </div>
 <p class="muted small">Permissions: only <code>alarms</code>, plus content scripts on the six AI sites. The extension's security policy blocks all network access, and the test suite fails if any bundle contains network code.</p>
 
-<h2>How accurate is it?</h2>
+<h2>How accurate it is</h2>
 <div class="table"><table><thead><tr><th>Set</th><th>EN</th><th>ES</th><th>FR</th><th>ZH</th><th>All</th></tr></thead><tbody>
 <tr><td>Test v2 (120 hand-written messages, used once)</td><td>1.00</td><td>0.93</td><td>0.83</td><td>0.93</td><td><strong>0.925</strong></td></tr>
 <tr><td>Dev v1 (160 hand-written, inspected during development)</td><td></td><td></td><td></td><td></td><td>0.85</td></tr></tbody></table></div>
 <p class="note">These numbers are optimistic. The training templates and test messages were written by the same author, and there is no inter-rater agreement study yet. Real messages will be harder. <a href="/docs/methods">Read the methods and limits</a>.</p>
 
-<h2>Status</h2>
+<h2>What is done, and what is not</h2>
 <p>Built and tested (41 automated tests): the extension, classifier, dashboard, onboarding, popup, this demo, the docs and the pilot kit.</p>
 <p><strong>Not yet done:</strong> checking the capture on each live AI site (selectors are best-effort), native-speaker review of the Spanish, French and Chinese text, the inter-rater study, store submission, and the pilot itself.</p>
 `;
