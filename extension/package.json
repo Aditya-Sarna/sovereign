@@ -1,23 +1,27 @@
 {
   "name": "sovereign-extension",
   "version": "1.0.0",
-  "description": "",
+  "description": "Sovereign browser extension and website",
   "directories": {
     "test": "test"
   },
   "scripts": {
     "build": "node build.mjs",
     "test": "vitest run",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "site": "npm run build && node site/build.mjs",
+    "deploy": "npm run typecheck && npm test && npm run site && cp -r .vercel site-dist/ && vercel deploy --prod --yes --cwd site-dist"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "@types/chrome": "^0.3.8",
+    "@types/node": "^22.20.7",
     "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
+    "marked": "^18.1.3",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },

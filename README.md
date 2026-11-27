@@ -1,5 +1,7 @@
 # Sovereign
 
+**Website and live demo:** https://sovereign-ai-habits.vercel.app
+
 **A privacy-first browser extension that helps people notice when their use of AI assistants shifts from support to dependency.** It classifies each message you send to ChatGPT, Claude, Gemini, Copilot, Mistral Le Chat or DeepSeek into five categories (lookup, learning, substitution, delegation, emotional). It shows a weekly review against goals you set, and offers at most a couple of gentle, specific suggestions a day. **Everything runs on your device. There is no server.** Interface and classifier in English, Spanish, French and Chinese.
 
 | Part | Where |
@@ -47,7 +49,17 @@ These are optimistic: templates and test prompts share one author, and there is 
 cd extension && npm run typecheck && npm run build && npm test
 ```
 
-36 tests check Python↔TypeScript feature and logit parity, shipped accuracy thresholds per language, recommendation guards, indicators, IndexedDB storage and text purging, pilot export (no text), DOM capture on textarea and contenteditable prompt boxes, copy detection, the toast (XSS-safe, closed shadow root), manifest permissions, absence of network code in bundles, and translation completeness.
+41 tests check Python↔TypeScript feature and logit parity, shipped accuracy thresholds per language, recommendation guards, indicators, IndexedDB storage and text purging, pilot export (no text), DOM capture on textarea and contenteditable prompt boxes, copy detection, the toast (XSS-safe, closed shadow root), manifest permissions, absence of network code in bundles, and translation completeness.
+
+## Website
+
+`extension/site/` builds the public site (landing page, in-browser classifier demo, docs, extension downloads)
+into `extension/site-dist/`, served by Vercel with a strict Content-Security-Policy. After
+`vercel link --project sovereign-ai-habits` once in `extension/`:
+
+```bash
+cd extension && npm run deploy   # typecheck, tests, build, site, vercel deploy --prod
+```
 
 ## Status
 

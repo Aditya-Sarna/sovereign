@@ -53,5 +53,7 @@ describe("language detection", () => {
   it.each([
     ["should I quit my job?", "en"], ["¿debería dejar mi trabajo?", "es"], ["est-ce que je devrais déménager ?", "fr"],
     ["我应该辞职吗", "zh"], ["c'est quoi la photosynthèse", "fr"],
+    ["je me sens tellement seule ce soir", "fr"], ["me siento muy sola esta noche", "es"], ["tell me how to fix this", "en"],
+    ["can you help me with my essay", "en"], ["puedes ayudarme con mi tarea", "es"],
   ])("%s -> %s", (text, lang) => expect(detectLang(text)).toBe(lang));
 });

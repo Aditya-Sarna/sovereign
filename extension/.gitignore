@@ -1,0 +1,4 @@
+site-dist/
+.vercel
+.env*.local
+.env*

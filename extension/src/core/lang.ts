@@ -2,8 +2,8 @@ import type { Lang } from "./taxonomy";
 
 const STOP: Record<Exclude<Lang, "zh">, string[]> = {
   en: ["the", "and", "is", "you", "my", "to", "of", "what", "how", "should", "i", "it", "for", "this", "can", "me"],
-  es: ["el", "la", "de", "que", "y", "en", "mi", "es", "por", "para", "cómo", "qué", "me", "una", "un", "los", "debería"],
-  fr: ["le", "la", "de", "et", "est", "je", "mon", "ma", "que", "pour", "pas", "une", "des", "les", "tu", "moi", "est-ce"],
+  es: ["el", "la", "de", "que", "y", "en", "mi", "es", "por", "para", "cómo", "qué", "me", "una", "un", "los", "debería", "las", "con", "pero", "muy", "estoy", "soy", "tengo", "puedo", "sobre", "del", "al", "lo", "se", "su", "porque"],
+  fr: ["le", "la", "de", "et", "est", "je", "mon", "ma", "que", "pour", "pas", "une", "des", "les", "tu", "moi", "est-ce", "me", "te", "se", "ce", "suis", "sur", "avec", "dans", "du", "au", "il", "elle", "nous", "vous", "ne", "mais", "très", "tellement", "comment", "pourquoi"],
 };
 
 /** Script + stop-word language guess. Returns "en" when unsure. */
