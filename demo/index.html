@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign demo</title><link rel="stylesheet" href="ui.css"></head>
+<body><main>
+<h1>Sovereign: try the classifier</h1>
+<p class="muted">Type a message you might send to an AI assistant (English, Spanish, French or Chinese). It is classified
+in this page with the same on-device model the extension uses. Nothing is sent anywhere; check your browser's network panel.</p>
+<label for="q"><strong>Message</strong></label>
+<textarea id="q" rows="4" style="width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)">write my essay on the French Revolution</textarea>
+<div class="card" id="out" aria-live="polite"></div>
+<p class="muted">Examples: <button data-ex="¿debería dejar mi trabajo?">ES</button> <button data-ex="je me sens tellement seule ce soir">FR</button>
+<button data-ex="能像给15岁学生那样给我解释一下光合作用吗？我想自己弄懂">ZH</button> <button data-ex="who wrote Pride and Prejudice">EN</button></p>
+</main><script src="demo.js"></script></body></html>

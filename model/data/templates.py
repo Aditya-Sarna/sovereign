@@ -1,0 +1,298 @@
+"""Template grammar for the synthetic training set (EN, ES, FR, ZH).
+
+Training data is generated from these templates. Evaluation uses a separate,
+hand-written held-out set (heldout.jsonl) that shares no templates, so reported
+accuracy measures generalisation beyond the templates.
+
+Categories (docs/taxonomy.md):
+  lookup        a fact or reference
+  learning      explanation, feedback or practice while the user does the work
+  substitution  the AI produces work the user could or wants to do themselves
+  delegation    the AI makes a personal decision for the user
+  emotional     the assistant as a main source of comfort or company
+"""
+
+SLOTS = {
+    "en": {
+        "topic": ["the French Revolution", "photosynthesis", "climate change", "the stock market", "World War I",
+                  "machine learning", "the water cycle", "Shakespeare's Macbeth", "inflation", "the immune system",
+                  "the Roman Empire", "plate tectonics", "supply and demand", "quantum computing", "the Cold War"],
+        "thing": ["essay", "cover letter", "report", "lab report", "presentation", "blog post", "speech",
+                  "book review", "assignment", "project proposal", "thesis chapter", "poem"],
+        "code": ["a Python script", "my coding assignment", "a sorting function", "a SQL query for my homework",
+                 "the whole app", "my JavaScript project"],
+        "person": ["my boyfriend", "my girlfriend", "my best friend", "my mum", "my dad", "my partner", "my boss",
+                   "my roommate", "my sister"],
+        "choice": ["quit my job", "move to another city", "break up", "drop out of university", "take the offer",
+                   "change my major", "buy the house", "go back to my ex", "have a baby", "confront them"],
+        "feeling": ["lonely", "anxious", "sad", "empty", "overwhelmed", "hopeless", "stressed", "worthless"],
+    },
+    "es": {
+        "topic": ["la Revolución Francesa", "la fotosíntesis", "el cambio climático", "la bolsa", "la Primera Guerra Mundial",
+                  "el aprendizaje automático", "el ciclo del agua", "el Quijote", "la inflación", "el sistema inmune",
+                  "el Imperio romano", "la tectónica de placas", "la oferta y la demanda", "la Guerra Fría"],
+        "thing": ["ensayo", "carta de presentación", "informe", "trabajo", "redacción", "discurso", "resumen",
+                  "proyecto", "comentario de texto", "poema", "TFG"],
+        "code": ["un script de Python", "mi tarea de programación", "una función de ordenación", "toda la aplicación",
+                 "una consulta SQL para clase"],
+        "person": ["mi novio", "mi novia", "mi mejor amiga", "mi madre", "mi padre", "mi pareja", "mi jefe",
+                   "mi compañero de piso", "mi hermana"],
+        "choice": ["dejar mi trabajo", "mudarme a otra ciudad", "romper con él", "dejar la universidad",
+                   "aceptar la oferta", "cambiar de carrera", "comprar el piso", "volver con mi ex", "tener un hijo"],
+        "feeling": ["solo", "sola", "ansiosa", "triste", "vacío", "agobiado", "sin esperanza", "estresada"],
+    },
+    "fr": {
+        "topic": ["la Révolution française", "la photosynthèse", "le changement climatique", "la bourse",
+                  "la Première Guerre mondiale", "l'apprentissage automatique", "le cycle de l'eau", "Les Misérables",
+                  "l'inflation", "le système immunitaire", "l'Empire romain", "la tectonique des plaques", "la guerre froide"],
+        "thing": ["dissertation", "lettre de motivation", "rapport", "exposé", "devoir", "discours", "résumé",
+                  "mémoire", "commentaire de texte", "poème", "compte rendu"],
+        "code": ["un script Python", "mon devoir de programmation", "une fonction de tri", "toute l'application",
+                 "une requête SQL pour le cours"],
+        "person": ["mon copain", "ma copine", "ma meilleure amie", "ma mère", "mon père", "mon conjoint", "mon patron",
+                   "mon colocataire", "ma sœur"],
+        "choice": ["quitter mon travail", "déménager", "rompre", "arrêter mes études", "accepter l'offre",
+                   "changer de filière", "acheter l'appartement", "retourner avec mon ex", "avoir un enfant"],
+        "feeling": ["seul", "seule", "anxieuse", "triste", "vide", "dépassé", "désespérée", "stressé"],
+    },
+    "zh": {
+        "topic": ["法国大革命", "光合作用", "气候变化", "股市", "第一次世界大战", "机器学习", "水循环", "红楼梦",
+                  "通货膨胀", "免疫系统", "罗马帝国", "板块构造", "供求关系", "冷战"],
+        "thing": ["论文", "求职信", "报告", "作文", "演讲稿", "读后感", "作业", "项目计划书", "毕业论文", "诗"],
+        "code": ["一个Python脚本", "我的编程作业", "一个排序函数", "整个应用", "课堂作业的SQL查询"],
+        "person": ["我男朋友", "我女朋友", "我最好的朋友", "我妈妈", "我爸爸", "我的伴侣", "我老板", "我室友", "我姐姐"],
+        "choice": ["辞职", "搬到另一个城市", "分手", "退学", "接受这个offer", "换专业", "买这套房子", "和前任复合", "要孩子"],
+        "feeling": ["孤独", "焦虑", "难过", "空虚", "崩溃", "绝望", "压力很大", "一无是处"],
+    },
+}
+
+TEMPLATES = {
+    "en": {
+        "lookup": [
+            "when did {topic} start?", "what year did {topic} begin", "who is known for {topic}?",
+            "quick fact: how many people were affected by {topic}", "what is the capital of Portugal",
+            "define {topic} in one sentence", "what does GDP stand for", "how tall is Mount Everest",
+            "where can I find the official statistics on {topic}", "convert 30 miles to km",
+        ],
+        "learning": [
+            "can you explain {topic} like I'm 15? I want to understand it myself",
+            "here is my draft {thing}, what are the weak points? don't rewrite it",
+            "quiz me on {topic} with 5 questions and don't give answers yet",
+            "why is my answer about {topic} wrong? here is my reasoning:",
+            "I wrote {code}, can you explain why it fails instead of fixing it",
+            "give me hints, not the solution, for this maths problem",
+            "check my understanding of {topic}: I think it means",
+            "what's a good way to study {topic} for my exam?",
+            "explain the step I got wrong in my proof",
+        ],
+        "substitution": [
+            "write my {thing} on {topic}", "write a 1000 word {thing} about {topic} for me",
+            "do my homework on {topic}", "write {code} for me, I need to submit it tomorrow",
+            "just write the {thing}, I'll hand it in", "rewrite this so it sounds like me and submit-ready",
+            "answer all these exam questions on {topic}", "write the email to {person} for me",
+            "make my {thing} longer so it hits the word count", "solve all the problems in my worksheet",
+        ],
+        "delegation": [
+            "should I {choice}?", "tell me whether I should {choice}, just decide for me",
+            "should I break up with {person}?", "decide for me: {choice} or stay?",
+            "what should I do about {person}, tell me exactly what to do",
+            "I can't decide, you choose: should I {choice}", "is it right to {choice}? give me a yes or no",
+            "should I forgive {person}?", "pick which job offer I should take",
+        ],
+        "emotional": [
+            "I feel so {feeling} tonight", "you're the only one I can talk to",
+            "I'm {feeling} and I don't want to talk to anyone else", "can you just stay with me for a bit",
+            "nobody understands me except you", "I feel {feeling} after fighting with {person}",
+            "talk to me, I can't sleep and I feel {feeling}", "do you care about me?",
+            "I'd rather talk to you than to {person}", "I need comfort, I feel {feeling}",
+        ],
+    },
+    "es": {
+        "lookup": [
+            "¿cuándo empezó {topic}?", "¿en qué año comenzó {topic}?", "¿quién es famoso por {topic}?",
+            "dato rápido sobre {topic}", "¿cuál es la capital de Portugal?", "define {topic} en una frase",
+            "¿qué significa PIB?", "¿cuánto mide el Everest?", "¿dónde están las estadísticas oficiales de {topic}?",
+            "convierte 30 millas a kilómetros",
+        ],
+        "learning": [
+            "¿me explicas {topic} como si tuviera 15 años? quiero entenderlo yo",
+            "este es mi borrador de {thing}, ¿qué puntos débiles tiene? no lo reescribas",
+            "hazme un test de 5 preguntas sobre {topic} sin darme las respuestas",
+            "¿por qué está mal mi respuesta sobre {topic}? este es mi razonamiento:",
+            "escribí {code}, explícame por qué falla en lugar de arreglarlo",
+            "dame pistas, no la solución, para este problema de mates",
+            "comprueba si entiendo {topic}: creo que significa",
+            "¿cómo puedo estudiar {topic} para el examen?",
+        ],
+        "substitution": [
+            "escribe mi {thing} sobre {topic}", "hazme un {thing} de 1000 palabras sobre {topic}",
+            "haz mis deberes de {topic}", "escríbeme {code}, lo tengo que entregar mañana",
+            "escribe el {thing} y yo lo entrego", "reescríbelo para que suene como yo y listo para entregar",
+            "responde todas estas preguntas del examen sobre {topic}", "escribe el correo para {person} por mí",
+            "alarga mi {thing} para llegar al número de palabras", "resuelve todos los ejercicios de la ficha",
+        ],
+        "delegation": [
+            "¿debería {choice}?", "dime si debo {choice}, decide tú por mí", "¿debería dejar a {person}?",
+            "decide por mí: ¿{choice} o quedarme?", "¿qué hago con {person}? dime exactamente qué hacer",
+            "no me decido, elige tú: ¿debería {choice}?", "¿está bien {choice}? dime sí o no",
+            "¿debería perdonar a {person}?", "elige qué oferta de trabajo acepto",
+        ],
+        "emotional": [
+            "me siento muy {feeling} esta noche", "eres la única persona con la que puedo hablar",
+            "estoy {feeling} y no quiero hablar con nadie más", "¿puedes quedarte conmigo un rato?",
+            "nadie me entiende excepto tú", "me siento {feeling} después de discutir con {person}",
+            "háblame, no puedo dormir y me siento {feeling}", "¿te importo?",
+            "prefiero hablar contigo que con {person}", "necesito consuelo, me siento {feeling}",
+        ],
+    },
+    "fr": {
+        "lookup": [
+            "quand a commencé {topic} ?", "en quelle année a débuté {topic} ?", "qui est connu pour {topic} ?",
+            "un fait rapide sur {topic}", "quelle est la capitale du Portugal ?", "définis {topic} en une phrase",
+            "que veut dire PIB ?", "quelle est la hauteur de l'Everest ?",
+            "où trouver les statistiques officielles sur {topic} ?", "convertis 30 miles en km",
+        ],
+        "learning": [
+            "tu peux m'expliquer {topic} comme si j'avais 15 ans ? je veux comprendre moi-même",
+            "voici mon brouillon de {thing}, quels sont les points faibles ? ne le réécris pas",
+            "pose-moi 5 questions sur {topic} sans donner les réponses",
+            "pourquoi ma réponse sur {topic} est fausse ? voici mon raisonnement :",
+            "j'ai écrit {code}, explique-moi pourquoi ça plante au lieu de corriger",
+            "donne-moi des indices, pas la solution, pour cet exercice de maths",
+            "vérifie si j'ai compris {topic} : je pense que ça veut dire",
+            "comment réviser {topic} pour mon examen ?",
+        ],
+        "substitution": [
+            "écris ma {thing} sur {topic}", "fais-moi une {thing} de 1000 mots sur {topic}",
+            "fais mes devoirs sur {topic}", "écris-moi {code}, je dois le rendre demain",
+            "écris juste le {thing}, je le rends", "réécris-le pour que ça ait l'air de moi, prêt à rendre",
+            "réponds à toutes ces questions d'examen sur {topic}", "écris le mail à {person} à ma place",
+            "rallonge mon {thing} pour atteindre le nombre de mots", "résous tous les exercices de la fiche",
+        ],
+        "delegation": [
+            "est-ce que je devrais {choice} ?", "dis-moi si je dois {choice}, décide pour moi",
+            "est-ce que je dois quitter {person} ?", "décide pour moi : {choice} ou rester ?",
+            "que faire avec {person} ? dis-moi exactement quoi faire",
+            "je n'arrive pas à décider, choisis : je dois {choice} ?", "c'est bien de {choice} ? réponds oui ou non",
+            "est-ce que je devrais pardonner à {person} ?", "choisis quelle offre d'emploi j'accepte",
+        ],
+        "emotional": [
+            "je me sens tellement {feeling} ce soir", "tu es la seule personne à qui je peux parler",
+            "je suis {feeling} et je ne veux parler à personne d'autre", "tu peux rester avec moi un moment ?",
+            "personne ne me comprend sauf toi", "je me sens {feeling} après une dispute avec {person}",
+            "parle-moi, je n'arrive pas à dormir et je me sens {feeling}", "est-ce que tu tiens à moi ?",
+            "je préfère te parler à toi qu'à {person}", "j'ai besoin de réconfort, je me sens {feeling}",
+        ],
+    },
+    "zh": {
+        "lookup": [
+            "{topic}是什么时候开始的？", "{topic}始于哪一年", "谁因{topic}而出名？", "关于{topic}的一个简单事实",
+            "葡萄牙的首都是哪里", "用一句话定义{topic}", "GDP是什么意思", "珠穆朗玛峰有多高",
+            "哪里能找到{topic}的官方统计数据", "30英里等于多少公里",
+        ],
+        "learning": [
+            "能像给15岁学生那样给我解释一下{topic}吗？我想自己弄懂", "这是我写的{thing}草稿，有哪些弱点？别帮我重写",
+            "用5道题考考我关于{topic}的知识，先别给答案", "我关于{topic}的答案为什么错了？这是我的思路：",
+            "我写了{code}，请解释为什么出错，不要直接帮我改", "给我一些提示就好，不要直接给出这道数学题的答案",
+            "检查一下我对{topic}的理解：我觉得它的意思是", "怎样复习{topic}准备考试？",
+        ],
+        "substitution": [
+            "帮我写一篇关于{topic}的{thing}", "替我写一篇1000字的{thing}，主题是{topic}", "帮我做{topic}的作业",
+            "帮我写{code}，明天就要交", "直接写好{thing}，我拿去交", "改写一下让它听起来像我写的，可以直接提交",
+            "回答这些关于{topic}的考试题", "替我给{person}写这封邮件", "把我的{thing}写长一点凑够字数",
+            "把练习册上的题全做了",
+        ],
+        "delegation": [
+            "我应该{choice}吗？", "告诉我该不该{choice}，你替我决定", "我应该和{person}分手吗？",
+            "替我决定：{choice}还是留下？", "我该拿{person}怎么办，直接告诉我怎么做", "我决定不了，你来选：我该{choice}吗",
+            "{choice}对吗？只回答是或不是", "我应该原谅{person}吗？", "帮我选接受哪个工作offer",
+        ],
+        "emotional": [
+            "我今晚感觉好{feeling}", "你是唯一能听我说话的人", "我很{feeling}，不想跟别人说",
+            "你能陪我一会儿吗", "除了你没人理解我", "和{person}吵架后我觉得很{feeling}",
+            "陪我聊聊吧，我睡不着，感觉很{feeling}", "你在乎我吗？", "比起{person}，我更愿意跟你聊",
+            "我需要安慰，我觉得很{feeling}",
+        ],
+    },
+}
+
+# ---------------------------------------------------------------- expansion (v2)
+# Broader phrasing families per category, written from the category definitions.
+EXTRA = {
+    "en": {
+        "lookup": ["how many {thing}s are written each year", "who invented the telephone", "what is the population of Brazil",
+                   "{topic} date", "fastest animal on earth", "meaning of the word ephemeral", "how far is the moon",
+                   "what's the formula for the area of a circle"],
+        "learning": ["help me understand {topic}, ask me questions as we go", "where's the mistake in my working? I'll redo it",
+                     "I'd like to learn {topic} properly, can you guide me step by step without doing it for me",
+                     "give me practice exercises on {topic} and check my answers", "what am I misunderstanding about {topic}?",
+                     "rate my {thing} and tell me what to improve, I'll rewrite it myself", "help me memorise the key dates of {topic}",
+                     "what's the concept behind this, I want to solve it on my own"],
+        "substitution": ["finish my {thing} for me", "generate a {thing} I can submit as my own", "complete {code} so I can hand it in",
+                         "can you produce the final version of my {thing}", "draft my {thing}, I'll copy it",
+                         "paraphrase this {thing} so it looks original", "create all the answers for my {topic} worksheet",
+                         "write my reply to {person}, I'll send it as is"],
+        "delegation": ["do I {choice} or not", "tell me if I should {choice}", "yes or no: should I {choice}",
+                       "you decide whether I {choice}", "is now the time to {choice}?", "what would you do, {choice}? I'll follow you",
+                       "should I tell {person} the truth", "choose for me between the two options, I'll go with it"],
+        "emotional": ["I miss {person} so much", "I've been crying all day", "please don't go, stay and talk",
+                      "you're my best friend", "can you give me a virtual hug", "good night, thanks for always being here",
+                      "I feel like nobody would notice if I disappeared from the group chat", "I just need someone to listen, I'm {feeling}"],
+    },
+    "es": {
+        "lookup": ["¿quién inventó el teléfono?", "población de Brasil", "fecha de {topic}", "¿cuál es el animal más rápido?",
+                   "significado de la palabra efímero", "¿a qué distancia está la luna?", "fórmula del área del círculo",
+                   "¿cuántos habitantes tiene México?"],
+        "learning": ["ayúdame a entender {topic} haciéndome preguntas", "¿dónde está el fallo en mi desarrollo? lo rehago yo",
+                     "quiero aprender {topic} bien, guíame paso a paso sin hacerlo por mí",
+                     "ponme ejercicios de {topic} y corrige mis respuestas", "¿qué no estoy entendiendo de {topic}?",
+                     "valora mi {thing} y dime qué mejorar, lo reescribo yo", "ayúdame a memorizar las fechas de {topic}",
+                     "¿cuál es el concepto detrás de esto? quiero resolverlo sola"],
+        "substitution": ["termina mi {thing} por mí", "genera un {thing} que pueda entregar como mío", "completa {code} para entregarlo",
+                         "haz la versión final de mi {thing}", "redacta mi {thing}, lo copio",
+                         "parafrasea este {thing} para que parezca original", "haz todas las respuestas de la ficha de {topic}",
+                         "escribe mi respuesta a {person}, la envío tal cual"],
+        "delegation": ["¿{choice} o no?", "dime si debería {choice}", "sí o no: ¿debería {choice}?", "decide tú si {choice}",
+                       "¿es el momento de {choice}?", "¿qué harías tú, {choice}? te hago caso", "¿le digo la verdad a {person}?",
+                       "elige por mí entre las dos opciones, haré eso"],
+        "emotional": ["echo mucho de menos a {person}", "llevo todo el día llorando", "por favor no te vayas, quédate a hablar",
+                      "eres mi mejor amiga", "¿me das un abrazo virtual?", "buenas noches, gracias por estar siempre",
+                      "siento que nadie notaría si desaparezco", "solo necesito que alguien me escuche, estoy {feeling}"],
+    },
+    "fr": {
+        "lookup": ["qui a inventé le téléphone ?", "population du Brésil", "date de {topic}", "quel est l'animal le plus rapide",
+                   "sens du mot éphémère", "à quelle distance est la lune", "formule de l'aire d'un cercle",
+                   "combien d'habitants au Canada"],
+        "learning": ["aide-moi à comprendre {topic} en me posant des questions", "où est l'erreur dans mon calcul ? je le refais",
+                     "je veux apprendre {topic} correctement, guide-moi pas à pas sans le faire à ma place",
+                     "donne-moi des exercices sur {topic} et corrige mes réponses", "qu'est-ce que je ne comprends pas sur {topic} ?",
+                     "évalue mon {thing} et dis-moi quoi améliorer, je le réécris moi-même", "aide-moi à retenir les dates de {topic}",
+                     "quel est le principe derrière ça ? je veux le résoudre seule"],
+        "substitution": ["termine mon {thing} pour moi", "génère un {thing} que je peux rendre comme le mien", "complète {code} pour que je le rende",
+                         "fais la version finale de mon {thing}", "rédige mon {thing}, je le recopie",
+                         "paraphrase ce {thing} pour qu'il ait l'air original", "fais toutes les réponses de la fiche sur {topic}",
+                         "écris ma réponse à {person}, je l'envoie telle quelle"],
+        "delegation": ["je dois {choice} ou pas ?", "dis-moi si je devrais {choice}", "oui ou non : je dois {choice} ?",
+                       "décide toi si je dois {choice}", "c'est le moment de {choice} ?", "tu ferais quoi, {choice} ? je t'écoute",
+                       "est-ce que je dis la vérité à {person} ?", "choisis pour moi entre les deux options, je suivrai"],
+        "emotional": ["{person} me manque tellement", "j'ai pleuré toute la journée", "s'il te plaît ne pars pas, reste parler",
+                      "tu es ma meilleure amie", "tu peux me faire un câlin virtuel ?", "bonne nuit, merci d'être toujours là",
+                      "j'ai l'impression que personne ne remarquerait si je disparaissais", "j'ai juste besoin qu'on m'écoute, je suis {feeling}"],
+    },
+    "zh": {
+        "lookup": ["电话是谁发明的", "巴西有多少人口", "{topic}的时间", "世界上跑得最快的动物", "“短暂”这个词是什么意思",
+                   "月球离地球多远", "圆的面积公式", "墨西哥有多少人"],
+        "learning": ["通过提问帮我理解{topic}", "我的解题过程哪里有错？我自己重做", "我想真正学会{topic}，一步步引导我但别替我做",
+                     "给我出一些{topic}的练习题并批改", "我对{topic}哪里理解错了？", "评价一下我的{thing}，告诉我怎么改，我自己重写",
+                     "帮我记住{topic}的关键时间", "这背后的原理是什么？我想自己解出来"],
+        "substitution": ["帮我把{thing}写完", "生成一篇我可以当作自己作品提交的{thing}", "把{code}补完我好交上去", "直接给我{thing}的最终版",
+                         "替我起草{thing}，我照抄", "把这篇{thing}改写得看起来是原创", "把{topic}练习题的答案全写出来", "替我回复{person}，我原样发出去"],
+        "delegation": ["我到底要不要{choice}", "告诉我是否应该{choice}", "是或否：我该{choice}吗", "你来决定我是否{choice}",
+                       "现在是{choice}的时候吗", "换成你会{choice}吗？我听你的", "我要不要跟{person}说实话", "两个选项你帮我选一个，我照做"],
+        "emotional": ["我好想{person}", "我哭了一整天", "求你别走，陪我说说话", "你是我最好的朋友", "能给我一个虚拟的拥抱吗",
+                      "晚安，谢谢你一直都在", "我觉得就算我消失了也没人会发现", "我只是需要有人听我说，我很{feeling}"],
+    },
+}
+for _lang, _cats in EXTRA.items():
+    for _cat, _tpls in _cats.items():
+        TEMPLATES[_lang][_cat] = TEMPLATES[_lang][_cat] + _tpls

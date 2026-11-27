@@ -1,0 +1,15 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: cd model && uv sync && uv run python train.py
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd extension && npm ci && npm run typecheck && npm run build && npm test
+      - run: cd extension/dist && zip -r ../../sovereign-chrome.zip chrome && zip -r ../../sovereign-firefox.zip firefox
+      - uses: actions/upload-artifact@v4
+        with: { name: sovereign-extension, path: "sovereign-*.zip" }
