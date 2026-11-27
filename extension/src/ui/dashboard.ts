@@ -16,7 +16,7 @@ function mixChart(lang: Lang, cur: Record<Category, number>, base: Record<Catego
   CATEGORIES.forEach((c, i) => {
     const y = 8 + i * row;
     root.append(svg("text", { x: 0, y: y + 15 }, t(lang, `cat_${c}`)));
-    root.append(svg("rect", { x: left, y, width: Math.max(1, cur[c] * barW), height: 14, rx: 3, fill: "var(--accent)" }));
+    root.append(svg("rect", { x: left, y, width: Math.max(1, cur[c] * barW), height: 14, rx: 1, fill: "var(--accent)" }));
     root.append(svg("text", { x: left + cur[c] * barW + 6, y: y + 12 }, pct(cur[c])));
     if (base) {
       root.append(svg("rect", { x: left, y: y + 17, width: Math.max(1, base[c] * barW), height: 8, rx: 2, fill: "var(--muted)", opacity: 0.55 }));

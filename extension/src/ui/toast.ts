@@ -8,19 +8,18 @@ type Resp = "accepted" | "dismissed" | "snoozed_category" | "disabled";
 const CSS = `
 :host { all: initial; }
 .card { position: fixed; right: 20px; bottom: 96px; z-index: 2147483647; max-width: 340px;
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1f; background: #fff;
-  border: 1px solid #d6d6db; border-left: 4px solid #2f6f8f; border-radius: 10px; padding: 12px 14px;
+  font: 14px/1.45 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; color: #0a0a0a; background: #fff;
+  border: 1px solid #0a0a0a; border-radius: 2px; padding: 12px 14px;
   box-shadow: 0 6px 24px rgba(0,0,0,.12); }
-@media (prefers-color-scheme: dark) { .card { background:#1f1f22; color:#f2f2f5; border-color:#3a3a40; border-left-color:#5fa7c9; } }
 .title { font-weight: 600; font-size: 12px; letter-spacing: .02em; opacity: .7; margin-bottom: 4px; }
 .msg { margin: 0 0 8px; }
 .why { font-size: 12px; opacity: .75; margin: 0 0 8px; display: none; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; }
-button { font: inherit; font-size: 13px; border-radius: 6px; border: 1px solid #c4c4cc; background: transparent;
+button { font: inherit; font-size: 13px; border-radius: 2px; border: 1px solid #0a0a0a; background: transparent;
   color: inherit; padding: 4px 10px; cursor: pointer; }
-button.primary { background: #2f6f8f; border-color: #2f6f8f; color: #fff; }
+button.primary { background: #0a0a0a; border-color: #0a0a0a; color: #fff; }
 button.link { border: none; padding: 0; text-decoration: underline; font-size: 12px; opacity: .8; }
-button:focus-visible { outline: 2px solid #5fa7c9; outline-offset: 2px; }
+button:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; }
 `;
 
 export function showToast(doc: Document, n: N, respond: (r: Resp) => void): () => void {
