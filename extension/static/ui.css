@@ -27,3 +27,7 @@ a { color: inherit; text-underline-offset: 3px; }
 .topbar { display:flex; justify-content:space-between; align-items:baseline; gap: 12px; flex-wrap: wrap; }
 svg text { fill: var(--fg); font: 12px "Helvetica Neue", Helvetica, Arial, sans-serif; }
 svg .muted { fill: var(--muted); }
+/* popup */
+.brandline { display:flex; align-items:center; justify-content:space-between; font-size:14px; padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid var(--line); }
+.stat .n .of { font-size:15px; font-weight:500; color:var(--muted); letter-spacing:0; margin-left:4px; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }

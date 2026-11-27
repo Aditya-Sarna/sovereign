@@ -31,6 +31,7 @@
   "popup_open": "Ouvrir le bilan hebdomadaire",
   "popup_pause": "Mettre en pause",
   "popup_resume": "Reprendre",
+  "popup_paused": "En pause",
   "popup_baseline": "Première semaine : Sovereign apprend à connaître vos habitudes. Les suggestions commencent le $1.",
   "dash_title": "Votre bilan de la semaine",
   "dash_privacy": "Tout est stocké uniquement dans ce navigateur. Sovereign n'a pas de serveur et n'envoie rien.",

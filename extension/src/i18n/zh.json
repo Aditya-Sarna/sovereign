@@ -31,6 +31,7 @@
   "popup_open": "打开每周回顾",
   "popup_pause": "暂停记录",
   "popup_resume": "继续记录",
+  "popup_paused": "已暂停",
   "popup_baseline": "第一周：Sovereign 正在了解你的习惯。建议将从 $1 开始。",
   "dash_title": "你的每周回顾",
   "dash_privacy": "所有内容只保存在这个浏览器里。Sovereign没有服务器，不会发送任何数据。",

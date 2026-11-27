@@ -31,6 +31,7 @@
   "popup_open": "Abrir revisión semanal",
   "popup_pause": "Pausar",
   "popup_resume": "Reanudar",
+  "popup_paused": "En pausa",
   "popup_baseline": "Primera semana: Sovereign está conociendo tus hábitos. Las sugerencias empiezan el $1.",
   "dash_title": "Tu revisión semanal",
   "dash_privacy": "Todo se guarda solo en este navegador. Sovereign no tiene servidor y no envía nada.",

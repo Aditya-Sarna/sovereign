@@ -31,6 +31,7 @@
   "popup_open": "Open weekly review",
   "popup_pause": "Pause tracking",
   "popup_resume": "Resume tracking",
+  "popup_paused": "Paused",
   "popup_baseline": "First week: Sovereign is getting to know your habits. Suggestions start on $1.",
   "dash_title": "Your weekly review",
   "dash_privacy": "Everything here is stored only in this browser. Sovereign has no server and sends nothing anywhere.",
