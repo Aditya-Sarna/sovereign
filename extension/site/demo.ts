@@ -1,6 +1,6 @@
 // Classifier demo for the website: the same on-device model the extension ships, running in this page.
 import { Classifier, type ModelJson } from "../src/core/classifier";
-import { CATEGORIES, DEFAULT_RISK } from "../src/core/taxonomy";
+import { CATEGORIES } from "../src/core/taxonomy";
 import { t } from "../src/i18n";
 
 const q = document.getElementById("q") as HTMLTextAreaElement;
@@ -18,14 +18,13 @@ fetch("/model.json")
     const clf = new Classifier(m);
     const run = () => {
       const text = q.value.trim();
-      if (!text) { out.replaceChildren(el("p", "muted", "Type a message to see how it is classified.")); return; }
+      if (!text) { out.replaceChildren(el("p", "muted", "Type a message to see how Sovereign would file it.")); return; }
       const c = clf.classify(text);
       const lang = c.lang;
       const head = el("p");
       head.append(el("strong", "", t(lang, `cat_${c.category}`)), ` (${t(lang, `catdesc_${c.category}`)})`);
-      const meta = el("p", "muted small",
-        `Confidence ${Math.round(c.confidence * 100)}% · default reliance risk ${DEFAULT_RISK[c.category]}/3 · language ${lang}` +
-        `${c.source === "rule" ? " · decided by a rule" : ""}${c.hasDraft ? " · includes your own draft" : ""}`);
+      const LANG: Record<string, string> = { en: "English", es: "Spanish", fr: "French", zh: "Chinese" };
+      const meta = el("p", "muted small", `${Math.round(c.confidence * 100)}% sure · read as ${LANG[lang] ?? lang}${c.hasDraft ? " · includes your own draft" : ""}`);
       const rows = CATEGORIES.map((cat) => {
         const row = el("div", "prob");
         const bar = el("div", "bar");
@@ -41,4 +40,4 @@ fetch("/model.json")
     document.querySelectorAll<HTMLButtonElement>("button[data-ex]").forEach((b) => b.addEventListener("click", () => { q.value = b.dataset.ex ?? ""; run(); q.focus(); }));
     run();
   })
-  .catch(() => { out.replaceChildren(el("p", "bad", "The model could not be loaded. Reload the page to try again.")); });
+  .catch(() => { out.replaceChildren(el("p", "bad", "Something went wrong. Reload the page to try again.")); });
