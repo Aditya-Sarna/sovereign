@@ -25,7 +25,7 @@ const route = (s) => (s === "privacy" ? "/privacy" : `/${s}`);
 const links = Object.fromEntries(DOCS.flatMap(([s, f]) => [[f, route(s)], [f.split("/")[1], route(s)], [`../${f}`, route(s)]]));
 
 const site = {
-  name: "Sovereign", tagline: "keep the skills you want to keep", url: "https://sovereign-ai-habits.vercel.app", color: "#2f6f8f",
+  name: "Sovereign", tagline: "keep the skills you want to keep", url: "https://sovereign-ai-habits.vercel.app", repo: "https://github.com/Aditya-Sarna/sovereign", color: "#2f6f8f",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/five-kinds", label: "The five kinds" }, { href: "/suggestions", label: "Suggestions" }, { href: "/privacy", label: "Privacy" }],
   footer: `Sovereign · Free and open source (MIT) · Everything stays on your device. This site has no analytics and no cookies.`,
   css: `.prob{display:grid;grid-template-columns:minmax(90px,170px) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.track{background:var(--code);border-radius:999px}.pct{text-align:right;font-variant-numeric:tabular-nums}
