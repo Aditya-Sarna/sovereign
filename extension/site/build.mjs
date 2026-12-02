@@ -50,7 +50,7 @@ ${hero({"title": "Sovereign", "lede": "Keep the skills you want to keep.", "sub"
 </section>
 
 <h2>What you see</h2>
-<div class="shots"><figure class="shot"><img src="/img/screenshot-1-weekly-review-1280.png" srcset="/img/screenshot-1-weekly-review-640.png 640w, /img/screenshot-1-weekly-review-1280.png 1280w" sizes="(max-width: 700px) 100vw, 600px" width="1280" height="800" loading="lazy" decoding="async" alt="Sovereign's weekly review: a hand-off score of 33, down from 41 in the first week, and bars comparing this week's five kinds of AI use with the first week."><figcaption>Your weekly review: how much you handed over, compared with your first week (sample data).</figcaption></figure><figure class="shot"><img src="/img/screenshot-2-welcome-1280.png" srcset="/img/screenshot-2-welcome-640.png 640w, /img/screenshot-2-welcome-1280.png 1280w" sizes="(max-width: 700px) 100vw, 600px" width="1280" height="800" loading="lazy" decoding="async" alt="Sovereign's welcome screen: a language menu, a privacy note, and checkboxes for the kinds of AI use you want to keep doing yourself."><figcaption>On day one you choose what you want to keep doing yourself.</figcaption></figure></div>
+<div class="shots"><figure class="shot"><img src="/img/screenshot-1-weekly-review-1280.webp" srcset="/img/screenshot-1-weekly-review-640.webp 640w, /img/screenshot-1-weekly-review-1280.webp 1280w" sizes="(max-width: 700px) 100vw, 600px" width="1280" height="800" loading="lazy" decoding="async" alt="Sovereign's weekly review: a hand-off score of 33, down from 41 in the first week, and bars comparing this week's five kinds of AI use with the first week."><figcaption>Your weekly review: how much you handed over, compared with your first week (sample data).</figcaption></figure><figure class="shot"><img src="/img/screenshot-2-welcome-1280.webp" srcset="/img/screenshot-2-welcome-640.webp 640w, /img/screenshot-2-welcome-1280.webp 1280w" sizes="(max-width: 700px) 100vw, 600px" width="1280" height="800" loading="lazy" decoding="async" alt="Sovereign's welcome screen: a language menu, a privacy note, and checkboxes for the kinds of AI use you want to keep doing yourself."><figcaption>On day one you choose what you want to keep doing yourself.</figcaption></figure></div>
 
 <h2>Five ways people use AI</h2>
 <div class="grid">
@@ -93,7 +93,7 @@ const pages = [
 ];
 
 rmSync(out, { recursive: true, force: true });
-build(site, pages, out, { assets: [{ from: join(ext, "dist", "demo", "model.json"), to: "model.json" }, { from: join(here, "og.png"), to: "og.png" }, ...["screenshot-1-weekly-review", "screenshot-2-welcome"].flatMap((n) => [640, 1280].map((w) => ({ from: join(here, "img", `${n}-${w}.png`), to: `img/${n}-${w}.png` })))] });
+build(site, pages, out, { assets: [{ from: join(ext, "dist", "demo", "model.json"), to: "model.json" }, { from: join(here, "og.png"), to: "og.png" }, ...["screenshot-1-weekly-review", "screenshot-2-welcome"].flatMap((n) => [640, 1280].map((w) => ({ from: join(here, "img", `${n}-${w}.webp`), to: `img/${n}-${w}.webp` })))] });
 await esbuild({ entryPoints: [join(here, "demo.ts")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "iife", target: "es2020", logLevel: "warning" });
 execFileSync("mkdir", ["-p", join(out, "downloads")]);
 for (const target of ["chrome", "firefox"]) execFileSync("zip", ["-qr", join(out, "downloads", `sovereign-${target}-${version}.zip`), "."], { cwd: join(ext, "dist", target) });
