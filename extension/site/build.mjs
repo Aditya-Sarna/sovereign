@@ -26,7 +26,7 @@ const links = Object.fromEntries(DOCS.flatMap(([s, f]) => [[f, route(s)], [f.spl
 
 const site = {
   brandIcon: '<span data-dots data-pattern="breathe" data-lattice="circle" data-size="20" data-color="#f592e2"></span>', name: "Sovereign", tagline: "keep the skills you want to keep", url: "https://sovereign-ai-habits.vercel.app", repo: "https://github.com/Aditya-Sarna/sovereign", color: "#2f6f8f",
-  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/five-kinds", label: "The five kinds" }, { href: "/suggestions", label: "Suggestions" }, { href: "/privacy", label: "Privacy" }],
+  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/five-kinds", label: "The five kinds" }, { href: "/suggestions", label: "Suggestions" }, { href: "/privacy", label: "Privacy" }, { href: "/label", label: "Help measure" }],
   footer: `Sovereign · Free and open source (MIT) · Everything stays on your device. This site has no analytics and no cookies.`,
   css: `.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:28px;margin:8px 0 24px}.shot{margin:0}.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.06)}.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
 .prob{display:grid;grid-template-columns:minmax(90px,170px) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.track{background:var(--code);border-radius:999px}.pct{text-align:right;font-variant-numeric:tabular-nums}
@@ -127,8 +127,23 @@ const home = `
 
 const docsIndex = `<h1>Documentation</h1><ul>${DOCS.map(([s, f, t]) => `<li><a href="/docs/${s}">${esc(t)}</a> <span class="muted small">(${f})</span></li>`).join("")}</ul>`;
 
+
+const labelPage = `<h1>Help us measure Sovereign</h1>
+<p class="statement">Sovereign sorts each message you send an AI assistant into one of five kinds. To know how often it gets that right on real messages, people other than its author need to label real messages too. This takes about 15 minutes for 50 messages.</p>
+<p class="small muted">The messages come from WildChat, a public research dataset of real chatbot conversations (Zhao et al., 2024, ODC-BY), filtered for toxicity. Your labels stay in this browser until you download them. Nothing is sent anywhere.</p>
+<div class="ctl"><div><label for="lbl-rater">Your initials (optional)</label><input id="lbl-rater" type="text" maxlength="40" autocomplete="off"></div><div><label for="lbl-set">Message set</label><select id="lbl-set"></select></div><button class="btn primary" type="button" id="lbl-start">Start labelling</button></div>
+<p class="small muted">Not sure what each kind means? Read <a href="/five-kinds">the five kinds</a> first. Label what the person asked for, not what you think of it.</p>
+<div id="lbl-app" hidden>
+<p id="lbl-progress" class="px" role="status" aria-live="polite"></p><progress id="lbl-bar" value="0" max="50"></progress>
+<div id="lbl-task"><p class="small muted">Language: <span id="lbl-lang"></span></p><blockquote id="lbl-text" class="lbl-text"></blockquote>
+<div id="lbl-buttons" class="lbl-buttons" aria-label="Choose a kind (keys 1 to 6)"></div>
+<p><button class="btn small" type="button" id="lbl-back">Back one</button></p></div>
+<div id="lbl-done" hidden><p class="statement">Thank you. Download your labels and send the file to the project.</p><p><button class="btn primary" type="button" id="lbl-download">Download my labels</button></p></div>
+</div>`;
+
 const pages = [
   { path: "/", title: "Home", description: "Sovereign is a browser extension that shows how you use AI assistants and nudges you, rarely and gently, to keep the skills you care about. Everything stays on your device.", body: home, scripts: ["/demo.js"], lead: opening, bodyClass: "home" },
+  { path: "/label", title: "Help us measure Sovereign", description: "Label 50 real chatbot messages in your browser so Sovereign's accuracy can be measured by people other than its author.", body: labelPage, scripts: ["/label.js"] },
   ...DOCS.map(([s, f, t]) => {
     const text = clean(readFileSync(join(repo, f), "utf8")).replace(/^# .*\n/, `# ${t}\n`);
     const first = text.split("\n").find((l) => l.trim() && !l.startsWith("#")) ?? t;
@@ -150,6 +165,14 @@ for (const f of readdirSync(out).filter((x) => x.endsWith(".html"))) {
   writeFileSync(file, readFileSync(file, "utf8").replace("</body>", '<script type="module" src="/dots.js"></script>\n<script type="module" src="/studio.js"></script>\n</body>'));
 }
 await esbuild({ entryPoints: [join(here, "studio.js")], outfile: join(out, "studio.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });
+await esbuild({ entryPoints: [join(here, "label.ts")], outfile: join(out, "label.js"), bundle: true, minify: true, format: "iife", target: "es2020", logLevel: "warning" });
+// The labelling set: the same 400 real WildChat messages the classifier is evaluated on (ODC-BY), shuffled into sets of 50.
+{
+  const rows = readFileSync(join(repo, "model", "realworld", "wildchat_sample.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  let x = 12345; const rnd = () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
+  writeFileSync(join(out, "label-set.json"), JSON.stringify(rows));
+}
 await esbuild({ entryPoints: [join(here, "demo.ts")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "iife", target: "es2020", logLevel: "warning" });
 execFileSync("mkdir", ["-p", join(out, "downloads")]);
 for (const target of ["chrome", "firefox"]) execFileSync("zip", ["-qr", join(out, "downloads", `sovereign-${target}-${version}.zip`), "."], { cwd: join(ext, "dist", target) });
