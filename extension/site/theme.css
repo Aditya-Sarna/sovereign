@@ -34,7 +34,7 @@ footer.site{font-size:12px;border-top:0;background:var(--ink);color:#c9c4b8}foot
 .eyebrow::after{content:"";flex:1;height:2px;background:currentColor;opacity:.25}
 
 /* ------------------------------------------------------------ Opening: the animation, then the title */
-body.home .top{position:fixed;inset:0 0 auto;z-index:50;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
+body.home .top{position:absolute;inset:0 0 auto;z-index:50;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
 body.home .top a{color:#fff}body.home .top a[aria-current],body.home .top a:hover{color:var(--pink)}
 .opening{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--cobalt);color:#fff}
 /* Portrait art: a full-height poster on wide screens, cover on tall ones */
@@ -64,11 +64,11 @@ body.home .top a{color:#fff}body.home .top a[aria-current],body.home .top a:hove
 .corner.bl{left:max(24px,calc(50vw - 620px));bottom:22px}.corner.br{right:max(24px,calc(50vw - 620px));bottom:22px;text-align:right}
 
 /* CSS-only timing (works without JavaScript); the script adds skip and exact timing */
-.opening:not(.js) .mega span{animation:rise .7s var(--out) forwards;animation-delay:calc(6s + var(--i,0) * 70ms)}
-.opening:not(.js) .reel :is(.anim,.first){animation:dim .9s var(--ease) 6s forwards}.opening:not(.js) .reel .last{animation:ghost 1.2s var(--out) 6s forwards}
-.opening:not(.js) :is(.kicker,.cta,.corner){animation:up .8s var(--out) 6.8s forwards}
-.opening:not(.js) .skip-intro{animation:fadeout .4s 6s forwards}
-body.home:not(.titled) .top{animation:up .8s var(--out) 7s backwards}
+.opening:not(.js) .mega span{animation:rise .7s var(--out) forwards;animation-delay:calc(3s + var(--i,0) * 70ms)}
+.opening:not(.js) .reel :is(.anim,.first){animation:dim .9s var(--ease) 3s forwards}.opening:not(.js) .reel .last{animation:ghost 1.2s var(--out) 3s forwards}
+.opening:not(.js) :is(.kicker,.cta,.corner){animation:up .8s var(--out) 3.8s forwards}
+.opening:not(.js) .skip-intro{animation:fadeout .4s 3s forwards}
+body.home:not(.titled) .top{animation:up .8s var(--out) 4s backwards}
 .opening.titled .mega span{opacity:1;transform:none;transition:opacity .5s var(--out),transform .8s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(var(--i,0) * 70ms)}
 .opening.titled .reel .anim{opacity:0}.opening.titled .reel .last{opacity:.3}
 .opening.titled :is(.kicker,.cta,.corner){opacity:1;transform:none;transition:opacity .8s var(--out) .7s,transform .8s var(--out) .7s}
@@ -124,8 +124,8 @@ main.prose h1{font-size:48px}main.prose h2{font-size:24px;margin-top:64px}main.p
 @media (max-width:640px){.title .cta .btn{font-size:12px;padding:12px 14px 10px}.corner{display:none}}
 
 /* ------------------------------------------------------------ Header with the app name (drops in letter by letter) */
-.top{position:sticky;top:0;z-index:50;padding-top:14px;padding-bottom:14px;transition:background-color .4s,box-shadow .4s}
-body.home .top{position:fixed;left:0;right:0}
+.top{position:relative;z-index:50;padding-top:14px;padding-bottom:14px}
+body.home .top{position:absolute;left:0;right:0}
 .top.solid{background:#fbf7ee;box-shadow:0 0 0 100vmax #fbf7ee;clip-path:inset(0 -100vmax -2px)}
 .top.solid::after{content:"";position:absolute;left:50%;bottom:-2px;width:100vw;transform:translateX(-50%);height:2px;background:#111}
 .top nav{margin-right:auto}
@@ -144,3 +144,42 @@ body.home .top{position:fixed;left:0;right:0}
   font:24px/1 var(--px);text-transform:uppercase;padding-top:6px;color:#fff;background:#111;box-shadow:6px 6px 0 #f592e2;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
 .play-intro:hover{transform:translate(-50%,-50%) scale(1.08)}.opening.blocked:not(.titled) .play-intro{display:block}
 body.home .top.solid a{color:var(--ink)}body.home .top.solid a[aria-current],body.home .top.solid a:hover{color:var(--pink-ink)}
+
+:root{--story-bg:#fff;--story-accent:#b4248f;--story-page:#fbf7ee;--finale-bg:#0373cb;--finale-fg:#fff}
+/* ------------------------------------------------------------ Story: sticky Dots picture + narrative steps */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 80px;align-items:start;padding-top:110px}
+.story-head{grid-column:1/-1}
+.story-vis{position:sticky;top:18vh;display:grid;justify-items:center;gap:18px;padding:28px 0}
+.story-vis .frame{width:min(100%,380px);aspect-ratio:1;display:grid;place-items:center;border-radius:28px;background:var(--story-bg);border:2px solid var(--ink)}
+.story-count{font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0}
+.story-cap{font:12px/1.5 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;text-align:center;min-height:3em;max-width:30ch;margin:0}
+.story-steps{list-style:none;margin:0;padding:0}
+.story-steps li{min-height:58vh;display:flex;flex-direction:column;justify-content:center;color:#6b6b6b;transition:color .5s var(--out)}
+.story-steps li .when{color:#6b6b6b;transition:color .5s}
+.story-steps li.on{color:var(--ink)}.story-steps li.on .when{color:var(--story-accent)}
+.story-steps .when{font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0;margin:0 0 14px}
+.story-steps h3{font:24px/1.25 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;margin:0 0 14px;-webkit-font-smoothing:none}
+.story-steps p{margin:0;max-width:42ch;font-size:15.5px}
+@media (max-width:860px){
+  .story{grid-template-columns:1fr;gap:0}
+  .story-vis{top:0;z-index:2;background:var(--story-page);padding:12px 0 10px;grid-template-columns:auto 1fr;justify-items:start;align-items:center;gap:6px 14px}
+  .story-vis .frame{width:96px;border-radius:18px;grid-row:span 2}
+  .story-cap{text-align:left;min-height:0}
+  .story-steps li{min-height:46vh}
+  .story-steps h3{font-size:12px;line-height:1.6}
+}
+
+
+/* ------------------------------------------------------------ Finale: a quiet Dots field with the name over it */
+.finale{position:relative;overflow:hidden;display:grid;place-items:center;min-height:72vh;margin-top:120px;background:var(--finale-bg);color:var(--finale-fg)}
+.finale .field{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.9;pointer-events:none}
+.finale .name{position:relative;z-index:1;text-align:center;margin:0;font:96px/1.1 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.2em;-webkit-font-smoothing:none;
+  padding:18px 28px 10px;background:var(--finale-bg);box-shadow:0 0 0 2px var(--finale-fg)}
+.finale .sub{position:relative;z-index:1;margin:18px 0 0;font:12px/1.6 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;text-align:center;background:var(--finale-bg);padding:6px 12px 4px}
+.finale .inner{position:relative;z-index:1;display:grid;justify-items:center;padding:60px 16px}
+@media (max-width:900px){.finale .name{font-size:48px}}@media (max-width:480px){.finale .name{font-size:24px;padding:12px 16px 6px}}
+
+/* Phones: one calm row of links that scrolls sideways instead of wrapping over the opening */
+@media (max-width:700px){.top{flex-wrap:nowrap;gap:12px;align-items:center}.top nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;margin-right:0;min-width:0;flex:1}.top nav::-webkit-scrollbar{display:none}.top .links{display:none}.brand{margin-right:6px;flex:none}}
+
+.finale .sub{color:var(--finale-fg);max-width:none;font-size:12px}body.home main{padding-bottom:0}body.home .finale{margin-bottom:0}

@@ -62,18 +62,18 @@ const KINDS = [["scan", "Looking things up", "Facts and quick answers. Rarely a 
 const marquee = `<div class="marquee bleed" aria-hidden="true">${[0, 1].map(() => `<div class="mq">${[...KINDS.map((k) => k[1]), "Nothing leaves your device", "No server", "At most two nudges a day", "You choose what counts"].map((t) => `<span>${esc(t)}</span>`).join("")}</div>`).join("")}</div>`;
 
 const home = `
-${marquee}
-<section class="sec" aria-labelledby="idea-h">
-<p class="eyebrow" data-reveal><span class="n">01</span> The idea</p>
-<div class="split">
-<div><h2 id="idea-h" data-reveal>Lean on AI, on purpose</h2>
-<p class="statement" data-reveal="1">Sovereign notices how you use AI assistants: looking things up, learning, or <em>handing the work over</em>. You choose what you want to keep doing yourself, and it tells you, gently and rarely, when that starts to slip.</p></div>
-<div class="facts2">
-<div class="fact p" data-reveal="1"><b>Works on</b><p>ChatGPT, Claude, Gemini, Copilot, Le Chat and DeepSeek.</p></div>
-<div class="fact m" data-reveal="2"><b>Languages</b><p>English, Spanish, French and Chinese.</p></div>
-<div class="fact c" data-reveal="3"><b>Privacy</b><p>No server. Only the kind of each message is stored, never the words.</p></div>
-<div class="fact w" data-reveal="4"><b>Nudges</b><p>None in the first week, then at most two a day, each easy to switch off.</p></div>
-</div></div>
+<section class="story" aria-labelledby="idea-h">
+<div class="story-head"><p class="eyebrow" data-reveal><span class="n">01</span> A week with Sovereign</p>
+<h2 id="idea-h" data-reveal>Lean on AI, on purpose</h2>
+<p class="statement" data-reveal="1">Sovereign notices how you use AI assistants and tells you, gently and rarely, when you start <em>handing over</em> the things you said you want to keep doing yourself. Here is a week.</p></div>
+<div class="story-vis" aria-hidden="true"><div class="frame"><span data-dots data-pattern="breathe" data-lattice="circle" data-size="240" data-color="#f592e2"></span></div><p class="story-count">01 / 05</p><p class="story-cap"></p></div>
+<ol class="story-steps">
+<li data-step data-pattern="breathe" data-color="#e07ccc" data-cap="Goal · keep writing"><p class="when">Day 1</p><h3>You choose what to keep</h3><p>You tick "AI does the work" for writing. Only the kinds you choose ever count towards your picture or prompt a suggestion.</p></li>
+<li data-step data-pattern="scan" data-color="#0373cb" data-cap="Silent week · no nudges"><p class="when">Days 1 to 7</p><h3>It just watches</h3><p>Each message you send on ChatGPT, Claude, Gemini, Copilot, Le Chat or DeepSeek is sorted into one of five kinds, on your device. It keeps the kind, never the words.</p></li>
+<li data-step data-pattern="equalizer" data-color="#c4902c" data-cap="AI does the work × 3"><p class="when">Day 9</p><h3>Three essays in a row</h3><p>"Write my essay on the French Revolution." Then two more. Sovereign files each one as the AI doing the work.</p></li>
+<li data-step data-pattern="pulse" data-color="#e07ccc" data-cap="One nudge · not now · turn off"><p class="when">Day 10</p><h3>One gentle nudge</h3><p>"Want to draft this one yourself first?" At most two a day, each with "not now" and "turn off". Emotional support is never discouraged.</p></li>
+<li data-step data-pattern="progress" data-value="0.33" data-color="#0373cb" data-cap="Hand-off score 33 · first week 41"><p class="when">Sunday</p><h3>Your weekly mirror</h3><p>A short review of how much you handed over compared with your first week (sample data). Nothing leaves your device, and you can delete everything at any time.</p></li>
+</ol>
 </section>
 
 <section id="demo" class="demo-sec bleed" aria-labelledby="demo-h">
@@ -121,7 +121,7 @@ ${marquee}
 <p class="big" data-reveal>Sovereign has no server and cannot connect to the internet. It only runs on the six AI sites, stores the kind of each message (not the message), and lets you export or delete everything at any time. <a href="/privacy">Read the privacy details →</a></p>
 </section>
 
-<section class="closing" aria-hidden="true"><p class="wordmark">SOVEREIGN</p></section>
+<section class="finale bleed" aria-label="Sovereign"><span class="field"><span data-dots data-pattern="plasma" data-cols="48" data-rows="14" data-size="300" data-colors="#f592e2,#e3ac3c,#ffffff"></span></span><div class="inner"><p class="name" aria-hidden="true">Sovereign</p><p class="sub">Keep the skills you want to keep.</p><p><a class="btn primary" href="#install">Install it</a></p></div></section>
 `;
 
 
