@@ -28,7 +28,8 @@ const site = {
   name: "Sovereign", tagline: "keep the skills you want to keep", url: "https://sovereign-ai-habits.vercel.app", repo: "https://github.com/Aditya-Sarna/sovereign", color: "#2f6f8f",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/five-kinds", label: "The five kinds" }, { href: "/suggestions", label: "Suggestions" }, { href: "/privacy", label: "Privacy" }],
   footer: `Sovereign · Free and open source (MIT) · Everything stays on your device. This site has no analytics and no cookies.`,
-  css: `.prob{display:grid;grid-template-columns:minmax(90px,170px) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.track{background:var(--code);border-radius:999px}.pct{text-align:right;font-variant-numeric:tabular-nums}
+  css: `.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:28px;margin:8px 0 24px}.shot{margin:0}.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.06)}.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.prob{display:grid;grid-template-columns:minmax(90px,170px) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.track{background:var(--code);border-radius:999px}.pct{text-align:right;font-variant-numeric:tabular-nums}
 .hero{padding:12px 0 4px}.ex{font-size:14px;padding:6px 12px}`,
 };
 
@@ -47,6 +48,9 @@ ${hero({"title": "Sovereign", "lede": "Keep the skills you want to keep.", "sub"
 <button class="btn ex" type="button" data-ex="je me sens tellement seule ce soir">Feeling low, in French</button></div>
 <div id="out" class="out" aria-live="polite"><p class="muted">Loading…</p></div>
 </section>
+
+<h2>What you see</h2>
+<div class="shots"><figure class="shot"><img src="/img/screenshot-1-weekly-review-1280.png" srcset="/img/screenshot-1-weekly-review-640.png 640w, /img/screenshot-1-weekly-review-1280.png 1280w" sizes="(max-width: 700px) 100vw, 600px" width="1280" height="800" loading="lazy" decoding="async" alt="Sovereign's weekly review: a hand-off score of 33, down from 41 in the first week, and bars comparing this week's five kinds of AI use with the first week."><figcaption>Your weekly review: how much you handed over, compared with your first week (sample data).</figcaption></figure><figure class="shot"><img src="/img/screenshot-2-welcome-1280.png" srcset="/img/screenshot-2-welcome-640.png 640w, /img/screenshot-2-welcome-1280.png 1280w" sizes="(max-width: 700px) 100vw, 600px" width="1280" height="800" loading="lazy" decoding="async" alt="Sovereign's welcome screen: a language menu, a privacy note, and checkboxes for the kinds of AI use you want to keep doing yourself."><figcaption>On day one you choose what you want to keep doing yourself.</figcaption></figure></div>
 
 <h2>Five ways people use AI</h2>
 <div class="grid">
@@ -89,7 +93,7 @@ const pages = [
 ];
 
 rmSync(out, { recursive: true, force: true });
-build(site, pages, out, { assets: [{ from: join(ext, "dist", "demo", "model.json"), to: "model.json" }, { from: join(here, "og.png"), to: "og.png" }] });
+build(site, pages, out, { assets: [{ from: join(ext, "dist", "demo", "model.json"), to: "model.json" }, { from: join(here, "og.png"), to: "og.png" }, ...["screenshot-1-weekly-review", "screenshot-2-welcome"].flatMap((n) => [640, 1280].map((w) => ({ from: join(here, "img", `${n}-${w}.png`), to: `img/${n}-${w}.png` })))] });
 await esbuild({ entryPoints: [join(here, "demo.ts")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "iife", target: "es2020", logLevel: "warning" });
 execFileSync("mkdir", ["-p", join(out, "downloads")]);
 for (const target of ["chrome", "firefox"]) execFileSync("zip", ["-qr", join(out, "downloads", `sovereign-${target}-${version}.zip`), "."], { cwd: join(ext, "dist", target) });
