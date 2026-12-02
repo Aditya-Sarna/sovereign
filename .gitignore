@@ -2,3 +2,6 @@ node_modules/
 extension/dist/
 model/.venv/
 __pycache__/
+
+# Minecraftia is free for personal use only; served on the site, not redistributed in this repo
+extension/site/private-fonts/
