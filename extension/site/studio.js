@@ -8,8 +8,6 @@ if (op) {
   op.classList.add("js");
   const anim = op.querySelector(".anim");
   const ring = op.querySelector(".skip-intro [data-dots]");
-  let seen = false;
-  try { seen = sessionStorage.getItem("sovereign-intro") === "1"; } catch { /* storage blocked */ }
   let raf = 0;
   const finish = () => {
     if (op.classList.contains("titled")) return;
@@ -17,10 +15,9 @@ if (op) {
     op.classList.add("titled");
     document.body.classList.add("titled");
     document.body.classList.remove("intro");
-    try { sessionStorage.setItem("sovereign-intro", "1"); } catch { /* storage blocked */ }
     whenDots(() => window.dots.scan());
   };
-  if (still || seen || !anim) {
+  if (!anim) {
     finish();
   } else {
     document.body.classList.add("intro");
@@ -38,11 +35,9 @@ if (op) {
     anim.addEventListener("error", finish, { once: true });
     const load = () => { anim.src = anim.dataset.src; };
     if (document.readyState === "complete") load(); else addEventListener("load", load, { once: true });
-    setTimeout(finish, (INTRO + 5) * 1000); // never trap anyone behind a slow download
+    setTimeout(() => { if (!op.classList.contains("playing")) finish(); }, 12000); // a slow download never traps anyone
     op.querySelector(".skip-intro")?.addEventListener("click", finish);
-    addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Enter" || e.key === " ") finish(); }, { once: true });
-    addEventListener("wheel", finish, { once: true, passive: true });
-    addEventListener("touchmove", finish, { once: true, passive: true });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") finish(); });
   }
 }
 
@@ -53,4 +48,71 @@ if (items.length && !still && "IntersectionObserver" in window) {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
   }, { rootMargin: "0px 0px -8% 0px" });
   items.forEach((el) => { el.style.transitionDelay = `${(Number(el.dataset.reveal) || 0) * 90}ms`; io.observe(el); });
+}
+
+// ------------------------------------------------------------------ Header: the app name drops into place
+// Letters fall in one by one with a bounce, then scramble through pixel glyphs on hover. On the home page the giant
+// title flies up and fades as you scroll, and the name lands in a solid header bar just as it leaves.
+const bar = document.querySelector(".top");
+const brandT = document.querySelector(".brand-t");
+if (bar && brandT) {
+  const name = brandT.textContent;
+  brandT.setAttribute("aria-hidden", "true");
+  brandT.textContent = "";
+  const letters = [...name].map((ch, i) => {
+    const s = document.createElement("span");
+    s.className = "bl";
+    s.textContent = ch === " " ? " " : ch;
+    s.style.animationDelay = `${i * 45}ms`;
+    brandT.append(s);
+    return s;
+  });
+  const drop = () => {
+    bar.classList.remove("named");
+    void brandT.offsetWidth; // restart the keyframes
+    bar.classList.add("named");
+  };
+  const GLYPHS = "#%&@$*+=?/<>[]{}01";
+  let busy = false;
+  const scramble = () => {
+    if (busy || still) return;
+    busy = true;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = Math.min(1, (now - t0) / 650);
+      letters.forEach((s, i) => {
+        if (name[i] === " ") return;
+        s.textContent = p > (i / letters.length) * 0.85 + 0.15 ? name[i] : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      });
+      if (p < 1) requestAnimationFrame(tick); else busy = false;
+    };
+    requestAnimationFrame(tick);
+  };
+  const link = brandT.closest("a");
+  link?.addEventListener("mouseenter", scramble);
+  link?.addEventListener("focus", scramble);
+
+  const opening = document.getElementById("opening");
+  const titleEl = opening?.querySelector(".title");
+  let docked = !opening;
+  if (!opening) drop();
+  let queued = false;
+  const onScroll = () => {
+    queued = false;
+    const y = scrollY;
+    if (opening) {
+      const p = Math.min(1, Math.max(0, y / (innerHeight * 0.7)));
+      if (titleEl && opening.classList.contains("titled") && !still) {
+        titleEl.style.transform = p ? `translateY(${-p * 24}vh) scale(${1 - p * 0.45})` : "";
+        titleEl.style.opacity = p ? String(Math.max(0, 1 - p * 1.15)) : "";
+      }
+      const nowDocked = p > 0.6;
+      if (nowDocked !== docked) { docked = nowDocked; if (docked) drop(); else bar.classList.remove("named"); }
+      bar.classList.toggle("solid", y > innerHeight * 0.8);
+    } else {
+      bar.classList.toggle("solid", y > 8);
+    }
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
 }
