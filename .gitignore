@@ -5,3 +5,4 @@ __pycache__/
 
 # Minecraftia is free for personal use only; served on the site, not redistributed in this repo
 extension/site/private-fonts/
+model/realworld/fetch.log
