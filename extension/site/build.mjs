@@ -26,7 +26,7 @@ const links = Object.fromEntries(DOCS.flatMap(([s, f]) => [[f, route(s)], [f.spl
 
 const site = {
   brandIcon: '<span data-dots data-pattern="breathe" data-lattice="circle" data-size="20" data-color="#f592e2"></span>', name: "Sovereign", tagline: "keep the skills you want to keep", url: "https://sovereign-ai-habits.vercel.app", repo: "https://github.com/Aditya-Sarna/sovereign", color: "#2f6f8f",
-  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/five-kinds", label: "The five kinds" }, { href: "/suggestions", label: "Suggestions" }, { href: "/privacy", label: "Privacy" }, { href: "/label", label: "Help measure" }],
+  nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/five-kinds", label: "The five kinds" }, { href: "/suggestions", label: "Suggestions" }, { href: "/privacy", label: "Privacy" }, { href: "/accuracy", label: "Accuracy" }, { href: "/label", label: "Help measure" }],
   csp: { media: true },
   footer: `Sovereign · Free and open source (MIT) · Everything stays on your device. This site has no analytics and no cookies.`,
   css: `.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:28px;margin:8px 0 24px}.shot{margin:0}.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.06)}.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
@@ -144,6 +144,7 @@ const labelPage = `<h1>Help us measure Sovereign</h1>
 
 const pages = [
   { path: "/", title: "Home", description: "Sovereign is a browser extension that shows how you use AI assistants and nudges you, rarely and gently, to keep the skills you care about. Everything stays on your device.", body: home, scripts: ["/demo.js"], lead: opening, bodyClass: "home" },
+  ...(existsSync(join(repo, "model", "realworld", "report.md")) ? [{ path: "/accuracy", title: "How accurate is it?", description: "How often Sovereign files real people's messages the way independent raters do, in four languages, with every limitation stated.", body: md(readFileSync(join(repo, "model", "realworld", "report.md"), "utf8"), { links }), prose: true }] : []),
   { path: "/label", title: "Help us measure Sovereign", description: "Label 50 real chatbot messages in your browser so Sovereign's accuracy can be measured by people other than its author.", body: labelPage, scripts: ["/label.js"] },
   ...DOCS.map(([s, f, t]) => {
     const text = clean(readFileSync(join(repo, f), "utf8")).replace(/^# .*\n/, `# ${t}\n`);

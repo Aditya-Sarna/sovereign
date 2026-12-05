@@ -76,6 +76,22 @@ def build_train(seed: int = 7, per_template: int = 12) -> list[tuple[str, str, s
     return rows
 
 
+REAL = Path(__file__).parent / "realworld"
+REAL_WEIGHT = 1.0  # one real message counts as much as one template sentence (chosen by 5-fold cross-validation on the training messages only)
+
+
+def build_real() -> list[tuple[str, str, str]]:
+    """Real WildChat messages (wildchat_train.jsonl: different people from the test sample), labelled by a local
+    model (train_labels_*.jsonl). Messages it marked "unclear" are left out. Empty if the files are not there."""
+    texts = REAL / "wildchat_train.jsonl"
+    labels = sorted(REAL.glob("train_labels_*.jsonl"))
+    if not texts.exists() or not labels:
+        return []
+    lab = {json.loads(x)["id"]: json.loads(x)["label"] for x in labels[0].read_text(encoding="utf-8").split("\n") if x}
+    rows = [json.loads(x) for x in texts.read_text(encoding="utf-8").split("\n") if x]
+    return [(r["text"], lab[r["id"]], r["lang"]) for r in rows if lab.get(r["id"]) in CLASSES]
+
+
 def to_matrix(texts: list[str]) -> csr_matrix:
     data, ind, ptr = [], [], [0]
     for t in texts:
@@ -90,12 +106,16 @@ def to_matrix(texts: list[str]) -> csr_matrix:
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     train = build_train()
+    real = [] if "--templates-only" in sys.argv else build_real()
+    n_templates = len(train)
+    train = train + real
+    weights = np.array([1.0] * n_templates + [REAL_WEIGHT] * len(real))
     held = [(t, c, lang) for lang in LANGS for c in CLASSES for t in TEST[lang][c]]
     dev = [(t, c, lang) for lang in LANGS for c in CLASSES for t in HELDOUT[lang][c]]
     X = to_matrix([t for t, _, _ in train])
     y = np.array([CLASSES.index(c) for _, c, _ in train])
     clf = LogisticRegression(C=8.0, max_iter=3000, class_weight="balanced")
-    clf.fit(X, y)
+    clf.fit(X, y, sample_weight=weights)
 
     W = clf.coef_.astype(np.float32)  # (classes, DIM)
     b = clf.intercept_.astype(np.float32)
@@ -110,7 +130,8 @@ def main() -> None:
         "scale": [float(s) for s in scale],
         "bias": [float(x) for x in b],
         "weights_int8_b64": base64.b64encode(Q.tobytes()).decode(),
-        "trained_on": {"examples": len(train), "langs": LANGS, "source": "synthetic templates (data/templates.py)"},
+        "trained_on": {"examples": len(train), "langs": LANGS, "templates": n_templates, "real_messages": len(real),
+                       "source": "synthetic templates (data/templates.py)" + (" + real WildChat messages labelled by a local model" if real else "")},
     }
     (OUT / "model.json").write_text(json.dumps(model))
 
@@ -123,7 +144,7 @@ def main() -> None:
     dpred = (Xd @ (Q.astype(np.float32) * scale[:, None]).T + b).argmax(axis=1)
     dacc = float((dpred == np.array([CLASSES.index(c) for _, c, _ in dev])).mean())
     lines = ["# Classifier report (model only, quantised int8)", ""]
-    lines.append(f"Training examples: {len(train)} (synthetic templates). Test set v2: {len(held)} hand-written prompts "
+    lines.append(f"Training examples: {len(train)} ({n_templates} synthetic templates, {len(real)} real messages). Test set v2: {len(held)} hand-written prompts "
                  f"(6 per class per language), written before the final templates and used once. Dev set v1 "
                  f"({len(dev)} prompts, inspected during development) accuracy: {dacc:.3f}.")
     lines.append("")

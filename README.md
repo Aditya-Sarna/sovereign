@@ -34,14 +34,25 @@ you press Enter on chatgpt.com ─▶ content script reads YOUR prompt text ─�
 * **Respectful nudges:** the first 7 days are a silent baseline. After that, at most 2 nudges a day (configurable), with "not now", "not for this kind of task" and "turn off" on every card. Emotional conversations are never discouraged; with opt-in, late-night ones get signposting to people and helplines. See [docs/recommendations.md](docs/recommendations.md).
 * **Personal risk:** the user chooses what they want to keep doing themselves. Only those categories count fully in the reliance index and trigger nudges.
 
-## Classifier quality (shipped model + rules)
+## Classifier quality
 
-| Set | EN | ES | FR | ZH | All |
-| --- | --- | --- | --- | --- | --- |
-| Test v2 (120 hand-written, used once) | 1.00 | 0.93 | 0.83 | 0.93 | **0.925** |
-| Dev v1 (160 hand-written, inspected during development) | | | | | 0.85 |
+**On real messages** (the number that matters): 400 first messages from WildChat, real people talking to a chatbot, 100
+each in English, Spanish, French and Chinese. Labelled by two local open models; the score below is against the one that
+never labelled any training data. Full report: [model/realworld/report.md](model/realworld/report.md), also on the site at [/accuracy](https://sovereign-ai-habits.vercel.app/accuracy).
 
-These are optimistic: templates and test prompts share one author, and there is no inter-rater study yet. Real messages will be harder. Read [docs/methods.md](docs/methods.md) before quoting them.
+| Classifier | Agrees with independent rater | Kappa | EN | ES | FR | ZH |
+| --- | --- | --- | --- | --- | --- | --- |
+| Templates only (before) | 43% | 0.17 | 31% | 48% | 44% | 49% |
+| **Templates + 800 real messages (shipped)** | **65%** | **0.42** | 61% | 63% | 61% | 74% |
+| Ceiling: the two raters with each other | 81% | 0.69 | | | | |
+
+The real training messages come from different people than the test messages, were labelled by qwen2.5:14b, and get
+the same weight as a template sentence (chosen by cross-validation on the training messages only). Still weak:
+"learning with help" is often filed as "AI does the work", and the few emotional messages in real data are missed.
+
+**On hand-written prompts** (120, written by the author, used once): EN 0.93 · ES 0.93 · FR 0.87 · ZH 0.83 · **0.892**
+(0.925 before the real messages were added; these share the author's phrasing, so they are optimistic). Read
+[docs/methods.md](docs/methods.md) before quoting any number.
 
 ## Tests
 
