@@ -41,8 +41,8 @@ body.home .top a{color:#fff}body.home .top a[aria-current],body.home .top a:hove
 .reel{will-change:transform;position:absolute;left:50%;top:50%;width:56.25svh;height:100svh;transform:translate(-50%,-50%)}
 @media (max-aspect-ratio:9/16){.reel{width:max(100vw,56.25svh);height:max(177.78vw,100svh)}}
 .reel :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.reel .anim{transition:opacity .9s var(--ease);opacity:0}.opening.playing .reel .anim{opacity:1}.opening.titled .reel .anim{opacity:0}.reel .first{transition:opacity .9s var(--ease)}
-.opening.titled .reel .first,.opening.playing .reel .first{opacity:0}.reel .last{opacity:0;transition:opacity 1.2s var(--out),transform 2s var(--out)}
+.reel .anim{transition:opacity .9s var(--ease)}.opening.titled .reel .anim{opacity:0}.reel .first{transition:opacity .9s var(--ease)}
+.opening.titled .reel .first{opacity:0}.reel .last{opacity:0;transition:opacity 1.2s var(--out),transform 2s var(--out)}
 .halftone{position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.18) 1px,transparent 1.4px) 0 0/6px 6px;mix-blend-mode:multiply;pointer-events:none;opacity:.5}
 /* Skip covers the animation's sparkle mark at (83.3%, 90.6%) of the art */
 .skip-intro{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:0;background:var(--mustard);display:grid;place-items:center;cursor:pointer;color:var(--ink);font-size:12px;z-index:3;
