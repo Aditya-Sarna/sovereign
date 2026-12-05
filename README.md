@@ -43,10 +43,12 @@ never labelled any training data. Full report: [model/realworld/report.md](model
 | Classifier | Agrees with independent rater | Kappa | EN | ES | FR | ZH |
 | --- | --- | --- | --- | --- | --- | --- |
 | Templates only (before) | 43% | 0.17 | 31% | 48% | 44% | 49% |
-| **Templates + 800 real messages (shipped)** | **65%** | **0.42** | 61% | 63% | 61% | 74% |
-| Ceiling: the two raters with each other | 81% | 0.69 | | | | |
+| **Templates + 787 real messages (shipped)** | **65%** | **0.42** | 61% | 63% | 61% | 74% |
+| Ceiling: the two LLM raters with each other | 81% | 0.69 | | | | |
 
-The real training messages come from different people than the test messages, were labelled by qwen2.5:14b, and get
+Both raters are local open models (mistral-nemo:12b and qwen2.5:14b), not people: the inter-rater study with human raters
+is still to do (the site's /label page collects human labels for it). Of 800 training messages fetched, 787 were used; the
+labelling model marked 13 as unclear. The real training messages come from different people than the test messages, were labelled by qwen2.5:14b, and get
 the same weight as a template sentence (chosen by cross-validation on the training messages only). Still weak:
 "learning with help" is often filed as "AI does the work", and the few emotional messages in real data are missed.
 

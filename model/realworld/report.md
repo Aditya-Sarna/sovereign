@@ -1,12 +1,14 @@
 # How accurate is Sovereign on real messages?
 
-On 400 real messages that real people sent to a chatbot, Sovereign now files **65%** the same way as an independent rater (it was **43%** before it learned from real messages). Two raters agree with each other on 81% of messages, so that is about as high as this can go.
+On 400 real messages that real people sent to a chatbot, Sovereign now files **65%** the same way as an independent rater (it was **43%** before it learned from real messages). The two model raters agree with each other on 81% of messages (kappa 0.69), so that is about as high as this can go.
+
+Both raters are open AI models running on a laptop, not people. A study with human raters is still to do: the [Help measure](/label) page collects human labels for it.
 
 ## How this was measured
 
 - **Messages:** 400 first messages from WildChat-1M, a public dataset of real chatbot conversations (Zhao et al., 2024, ODC-BY), 100 each in English, Spanish, French and Chinese, picked from all over the dataset with at most one message per person.
 - **Raters:** local open models running on a laptop, given the same five definitions a person gets on the [Help measure](/label) page. They are not people, so treat them as a second opinion. Messages a rater could not decide are left out.
-- **Training on real messages:** the classifier also learned from 800 other WildChat messages, from different people, labelled by qwen2.5:14b. Because that model also labelled the training data, the fair score is against mistral-nemo:12b, which never saw it.
+- **Training on real messages:** the classifier also learned from 787 other WildChat messages (of 800 fetched; the labelling model marked the rest unclear), from different people, labelled by qwen2.5:14b. Because that model also labelled the training data, the fair score is against mistral-nemo:12b, which never saw it.
 - **Kappa** corrects agreement for luck: 0 is chance, 1 is perfect, and above 0.4 is usually called moderate.
 
 ## Results
@@ -18,7 +20,7 @@ On 400 real messages that real people sent to a chatbot, Sovereign now files **6
 | Templates + real messages (after) | mistral-nemo:12b | 400 | 65% | 0.42 | 61% | 63% | 61% | 74% |
 | Templates + real messages (after) | qwen2.5:14b (also labelled the training data) | 395 | 68% | 0.44 | 68% | 65% | 68% | 71% |
 
-## How much the raters agree with each other
+## How much the two model raters agree with each other
 
 | Raters | Messages | Agree | Kappa |
 | --- | --- | --- | --- |

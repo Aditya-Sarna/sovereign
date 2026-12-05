@@ -61,13 +61,14 @@ def main() -> None:
         ceil = compare(raters[main_rater], raters.get(TRAIN_RATER, {}), ids) if TRAIN_RATER in raters else None
         L += [f"On {len(ids)} real messages that real people sent to a chatbot, Sovereign now files **{acc_a:.0%}** the same way as an "
               f"independent rater (it was **{acc_b:.0%}** before it learned from real messages)."
-              + (f" Two raters agree with each other on {ceil[1]:.0%} of messages, so that is about as high as this can go." if ceil else ""), ""]
+              + (f" The two model raters agree with each other on {ceil[1]:.0%} of messages (kappa {ceil[2]:.2f}), so that is about as high as this can go." if ceil else ""), "",
+              "Both raters are open AI models running on a laptop, not people. A study with human raters is still to do: the [Help measure](/label) page collects human labels for it.", ""]
     L += ["## How this was measured", "",
           f"- **Messages:** {len(ids)} first messages from WildChat-1M, a public dataset of real chatbot conversations (Zhao et al., 2024, ODC-BY), "
           "100 each in English, Spanish, French and Chinese, picked from all over the dataset with at most one message per person.",
           "- **Raters:** local open models running on a laptop, given the same five definitions a person gets on the [Help measure](/label) page. "
           "They are not people, so treat them as a second opinion. Messages a rater could not decide are left out.",
-          f"- **Training on real messages:** the classifier also learned from {len(jl(HERE / 'wildchat_train.jsonl')) if (HERE / 'wildchat_train.jsonl').exists() else 0} other WildChat messages, from different people, "
+          f"- **Training on real messages:** the classifier also learned from {sum(1 for f in HERE.glob('train_labels_*.jsonl') for r in jl(f) if r['label'] in CATS)} other WildChat messages (of 800 fetched; the labelling model marked the rest unclear), from different people, "
           f"labelled by {TRAIN_RATER.replace('_', ':')}. Because that model also labelled the training data, the fair score is against "
           f"{main_rater.replace('_', ':')}, which never saw it.",
           "- **Kappa** corrects agreement for luck: 0 is chance, 1 is perfect, and above 0.4 is usually called moderate.", ""]
@@ -84,7 +85,7 @@ def main() -> None:
             L.append(f"| {label} | {r.replace('_', ':')}{note} | {n} | {acc:.0%} | {k:.2f} | " + " | ".join(per) + " |")
     names = list(raters)
     if len(names) >= 2:
-        L += ["", "## How much the raters agree with each other", "", "| Raters | Messages | Agree | Kappa |", "| --- | --- | --- | --- |"]
+        L += ["", "## How much the two model raters agree with each other", "", "| Raters | Messages | Agree | Kappa |", "| --- | --- | --- | --- |"]
         for i in range(len(names)):
             for j in range(i + 1, len(names)):
                 n, acc, k = compare(raters[names[i]], raters[names[j]], ids)
