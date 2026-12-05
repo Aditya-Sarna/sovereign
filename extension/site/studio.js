@@ -15,26 +15,27 @@ if (op) {
     op.classList.add("titled");
     document.body.classList.add("titled");
     document.body.classList.remove("intro");
+    anim?.pause?.();
     whenDots(() => window.dots.scan());
   };
   if (!anim) {
     finish();
   } else {
     document.body.classList.add("intro");
-    const start = () => {
-      const t0 = performance.now();
-      const tick = (now) => {
-        const t = (now - t0) / 1000;
-        if (ring) whenDots(() => window.dots.set(ring, { value: Math.min(1, t / INTRO) }));
-        if (t >= INTRO) finish(); else raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
+    // The poster frame paints first. The film is a real video (smooth, decoded in hardware); it plays once, muted.
+    // If the browser will not autoplay it (for example in Low Power Mode), the title shows straight away.
+    let shown = -1; // the ring moves in small steps, so it never competes with the film for frames
+    const tick = () => {
+      const len = anim.duration > 0 ? anim.duration : INTRO;
+      const v = Math.round(Math.min(1, anim.currentTime / len) * 20) / 20;
+      if (ring && v !== shown) { shown = v; whenDots(() => window.dots.set(ring, { value: v })); }
+      if (!op.classList.contains("titled")) raf = requestAnimationFrame(tick);
     };
-    // The poster frame paints first; the animation loads after the page, and the intro starts once it can play.
-    anim.addEventListener("load", () => { op.classList.add("playing"); start(); }, { once: true });
+    anim.addEventListener("playing", () => { op.classList.add("playing"); raf = requestAnimationFrame(tick); }, { once: true });
+    anim.addEventListener("ended", finish, { once: true });
     anim.addEventListener("error", finish, { once: true });
-    const load = () => { anim.src = anim.dataset.src; };
-    if (document.readyState === "complete") load(); else addEventListener("load", load, { once: true });
+    anim.muted = true;
+    anim.play().catch(finish);
     setTimeout(() => { if (!op.classList.contains("playing")) finish(); }, 12000); // a slow download never traps anyone
     op.querySelector(".skip-intro")?.addEventListener("click", finish);
     addEventListener("keydown", (e) => { if (e.key === "Escape") finish(); });

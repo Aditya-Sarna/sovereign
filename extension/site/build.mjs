@@ -27,6 +27,7 @@ const links = Object.fromEntries(DOCS.flatMap(([s, f]) => [[f, route(s)], [f.spl
 const site = {
   brandIcon: '<span data-dots data-pattern="breathe" data-lattice="circle" data-size="20" data-color="#f592e2"></span>', name: "Sovereign", tagline: "keep the skills you want to keep", url: "https://sovereign-ai-habits.vercel.app", repo: "https://github.com/Aditya-Sarna/sovereign", color: "#2f6f8f",
   nav: [{ href: "/", label: "Home" }, { href: "/#demo", label: "Try it" }, { href: "/#install", label: "Install" }, { href: "/five-kinds", label: "The five kinds" }, { href: "/suggestions", label: "Suggestions" }, { href: "/privacy", label: "Privacy" }, { href: "/label", label: "Help measure" }],
+  csp: { media: true },
   footer: `Sovereign · Free and open source (MIT) · Everything stays on your device. This site has no analytics and no cookies.`,
   css: `.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:28px;margin:8px 0 24px}.shot{margin:0}.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.06)}.shot figcaption{font-size:14px;color:var(--muted);margin-top:8px}
 .prob{display:grid;grid-template-columns:minmax(90px,170px) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.track{background:var(--code);border-radius:999px}.pct{text-align:right;font-variant-numeric:tabular-nums}
@@ -43,7 +44,7 @@ const opening = `<section id="opening" class="opening" aria-labelledby="opening-
 <div class="reel" aria-hidden="true">
 <img class="first" src="/media/opening-first.webp" alt="" width="360" height="640" fetchpriority="high">
 <img class="last" src="/media/opening-last.webp" alt="" width="360" height="640" loading="lazy">
-<img class="anim" data-src="/media/opening.webp" alt="" width="360" height="640" decoding="async">
+<video class="anim" muted playsinline preload="auto" disablepictureinpicture src="/media/opening.mp4"></video>
 <span class="halftone"></span>
 </div>
 <button class="skip-intro" type="button" aria-label="Skip the intro">${D("progressRing", { size: 52, color: "#111111" })}<span class="t">SKIP</span></button>
